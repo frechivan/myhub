@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frechi's hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .dropzone-active {
+      border-color: #0284c7 !important;
+      background-color: #f0f9ff !important;
+      transform: scale(1.005);
+    }
+    .wave-canvas {
+      width: 100%;
+      height: 54px;
+      display: block;
+    }
+    .tab-active {
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .format-card-active {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+      box-shadow: 0 0 0 1px #0284c7;
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    audio {
+      height: 34px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="audio-waveform" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">Frechi's hub</h1>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              100% Browser-Side
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Private ITU G.711 μ-law WAV &amp; MP3 converter — g711.org alternative</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden items-center bg-slate-100 p-1 rounded-lg border border-slate-200/80 text-xs sm:text-sm font-medium" aria-label="Primary navigation">
+        <button type="button" data-tab="converter" class="tab-btn tab-active px-3 py-1.5 rounded-md transition-all whitespace-nowrap">Converter</button>
+        <button type="button" data-tab="specs" class="tab-btn hidden text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-md transition-all whitespace-nowrap">Five9 Specs</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: CONVERTER ==================== -->
+    <section id="tab-converter" class="space-y-5">
+
+      <!-- Spec Banner -->
+      <div class="bg-gradient-to-r from-sky-50 via-white to-emerald-50 border border-sky-200/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-slate-900">Pre-configured for Five9 Technical Requirements</p>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Outputs <span class="font-medium text-slate-800">WAVE (.wav) · ITU G.711 μ-law (CCITT u-Law) · 8,000 Hz · 8-bit · Mono · 64 kbps</span> with compliant <code class="font-mono-code text-[11px] bg-white px-1 py-0.5 rounded border border-slate-200">fmt</code> + <code class="font-mono-code text-[11px] bg-white px-1 py-0.5 rounded border border-slate-200">fact</code> chunks. Audio never leaves your device.
+            </p>
+          </div>
+        </div>
+        <button type="button" id="btn-demo-tone" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold shadow-sm transition-colors shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-600"></i>
+          Try Demo Prompt
+        </button>
+      </div>
+
+      <!-- Drop Zone -->
+      <div id="dropzone" class="relative bg-white border-2 border-dashed border-slate-300 hover:border-sky-400 rounded-2xl p-7 sm:p-10 text-center transition-all cursor-pointer group">
+        <input id="file-input" type="file" multiple accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.webm,.wma,.aiff" class="sr-only" />
+        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform border border-sky-100">
+          <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+        </div>
+        <p class="text-sm sm:text-base font-semibold text-slate-900">
+          Drop audio files here, or <span class="text-sky-600 underline underline-offset-2">browse your computer</span>
+        </p>
+        <p class="text-xs text-slate-500 mt-1.5">
+          Supports WAV, MP3, M4A, OGG, FLAC, AAC, WebM, AIFF · Batch upload multiple files · Instant local conversion
+        </p>
+      </div>
+
+      <!-- Conversion Settings Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-500"></i>
+            Output &amp; Processing Settings
+          </h2>
+          <span class="text-[11px] text-slate-500">Changing settings re-converts on click</span>
+        </div>
+
+        <!-- Format Selection -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Output Format</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-format="ulaw_wav" class="format-btn format-card-active text-left p-3 rounded-xl border border-slate-200 transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-slate-900">G.711 μ-law WAV</span>
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Five9</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">8 kHz · 8-bit · Mono · 0x0007</p>
+            </button>
+
+            <button type="button" data-format="alaw_wav" class="format-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-slate-900">G.711 A-law WAV</span>
+                <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">EU/Int'l</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">8 kHz · 8-bit · Mono · 0x0006</p>
+            </button>
+
+            <button type="button" data-format="mp3_8k" class="format-btn text-left p-3 rounded-xl border border-slate-200 hover:border-slate-300 transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-semibold text-slate-900">MP3 (8 kHz Mono)</span>
+                <span class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Non-WAV</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">64 kbps · Secondary / Archive</p>
+            </button>
+          </div>
+
+          <p id="mp3-warning" class="hidden mt-2.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+            <span>Five9 natively requires <strong>.wav (ITU G.711 μ-law)</strong> for IVR prompts, greetings, and hold music. MP3 cannot store G.711 μ-law encoding, so use this format only for sharing or archiving — select <strong>G.711 μ-law WAV</strong> before uploading to Five9.</span>
+          </p>
+        </div>
+
+        <!-- Prompt Type & Audio Enhancements -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+          <!-- Prompt Type -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Five9 Prompt Type</label>
+            <div class="inline-flex w-full bg-slate-100 p-1 rounded-lg border border-slate-200/80 text-xs font-medium">
+              <button type="button" data-prompt-type="ivr" class="prompt-type-btn tab-active flex-1 px-2.5 py-1.5 rounded-md transition-all">IVR / Greeting / MOH</button>
+              <button type="button" data-prompt-type="whisper" class="prompt-type-btn text-slate-600 hover:text-slate-900 flex-1 px-2.5 py-1.5 rounded-md transition-all">Whisper Prompt (≤ 1–2s)</button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">Whisper mode flags files over 1s (Five9 warns above 2s).</p>
+          </div>
+
+          <!-- Audio Cleanup Toggles -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Telephony Audio Cleanup</label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="opt-normalize" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                <span><strong>Normalize volume</strong> <span class="text-slate-500">(peak to -1 dB for consistent IVR level)</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="opt-bandpass" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                <span><strong>Telephony bandpass</strong> <span class="text-slate-500">(300–3,400 Hz reduces hiss &amp; rumble)</span></span>
+              </label>
+              <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer select-none">
+                <input id="opt-trim" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                <span><strong>Trim leading/trailing silence</strong> <span class="text-slate-500">(great for Whisper prompts)</span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filename Suffix & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-2 text-xs">
+            <label for="opt-suffix" class="font-medium text-slate-600">Output suffix:</label>
+            <input id="opt-suffix" type="text" value="_five9_ulaw" class="font-mono-code w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/40 focus:border-sky-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-clear-all" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Clear All
+            </button>
+            <button type="button" id="btn-reconvert-all" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              Re-convert All
+            </button>
+            <button type="button" id="btn-download-all" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Download All (<span id="ready-count">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversion Queue -->
+      <div id="queue-container" class="space-y-3">
+        <!-- Empty state -->
+        <div id="empty-state" class="bg-white border border-slate-200 rounded-2xl p-6 text-center">
+          <p class="text-sm font-medium text-slate-600">No files queued yet.</p>
+          <p class="text-xs text-slate-400 mt-1">Upload a recording above or click <strong>Try Demo Prompt</strong> to test instant G.711 μ-law conversion.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FIVE9 SPECS ==================== -->
+    <section id="tab-specs" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Five9 Audio Prompt Technical Requirements</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Official format specifications required by Five9 Administrator for IVR Prompts, Greetings, Skill Group audio, System Prompt Overrides, and Custom Hold Music.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+                <th class="py-2.5 pr-4 font-semibold">Parameter</th>
+                <th class="py-2.5 px-4 font-semibold">Required Value</th>
+                <th class="py-2.5 pl-4 font-semibold">Notes / Aliases</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">File Container</td>
+                <td class="py-3 px-4"><span class="font-mono-code text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">WAV (.wav)</span></td>
+                <td class="py-3 pl-4 text-xs text-slate-600">WAVE audio file (RIFF header with <code class="font-mono-code">fmt</code> + <code class="font-mono-code">fact</code> chunks)</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Audio Codec</td>
+                <td class="py-3 px-4"><span class="font-mono-code text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">ITU G.711 mu-law</span></td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Also listed as <strong>CCITT u-Law</strong> (WAV format tag <code class="font-mono-code">0x0007</code>)</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Sample Rate</td>
+                <td class="py-3 px-4 font-mono-code text-xs">8,000 Hz (8.000 kHz)</td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Standard PSTN narrowband telephony rate</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Bit Depth</td>
+                <td class="py-3 px-4 font-mono-code text-xs">8-bit</td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Compressed from 16-bit linear PCM via μ-law curve</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Channels</td>
+                <td class="py-3 px-4 font-mono-code text-xs">Mono (1 channel)</td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Stereo inputs are automatically summed to mono</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Bitrate / Data Rate</td>
+                <td class="py-3 px-4 font-mono-code text-xs">64 kbps (~7–8 KB/sec)</td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Listed as “7 kb/sec” in Five9 docs (8,000 bytes/sec exact)</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-900">Whisper Prompt Length</td>
+                <td class="py-3 px-4 font-mono-code text-xs">≤ 1 sec recommended</td>
+                <td class="py-3 pl-4 text-xs text-slate-600">Five9 Administrator shows a warning if longer than 2 seconds</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="info" class="w-4 h-4 text-sky-600"></i>
+              Why WAV instead of MP3?
+            </h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Five9 requires <strong>.wav</strong> encoded with ITU G.711 μ-law for prompt uploads and system prompt overrides. Incorrect formats (including regular PCM WAV or MP3) can trigger upload rejections or IVR Stream errors. Use this tool’s <strong>G.711 μ-law WAV</strong> output for Five9 uploads, and use MP3 only for emailing or previewing clips outside Five9.
+            </p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-600"></i>
+              Uploading to Five9 Administrator
+            </h3>
+            <ol class="text-xs text-slate-600 mt-1.5 space-y-1 list-decimal list-inside leading-relaxed">
+              <li>Log in to the Five9 Administrator application.</li>
+              <li>Right-click the <strong>Prompts</strong> folder and choose <strong>Add Prompt</strong> (or <strong>Override a system prompt</strong>).</li>
+              <li>Upload your converted <code class="font-mono-code">_five9_ulaw.wav</code> file.</li>
+              <li>Double-click the prompt to preview playback, then click <strong>Save</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>All audio processing runs locally in your browser using the Web Audio API. No files are uploaded to any server.</span>
+      <span class="font-mono-code">ITU-T G.711 μ-law · 8 kHz · 8-bit · Mono</span>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      activeTab: 'converter',
+      files: [],
+      settings: {
+        format: 'ulaw_wav', // 'ulaw_wav' | 'alaw_wav' | 'mp3_8k'
+        promptType: 'ivr',  // 'ivr' | 'whisper'
+        normalize: true,
+        bandpass: true,
+        trimSilence: false,
+        suffix: '_five9_ulaw'
+      }
+    };
+
+    const TARGET_SAMPLE_RATE = 8000;
+    let nextFileId = 1;
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      if (!sharedAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    // =========================================================================
+    // UI Helpers & Toasts
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        warning: 'bg-amber-900 text-amber-50 border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      el.className = `toast-enter pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatDuration(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0.00s';
+      if (sec < 60) return `${sec.toFixed(2)}s`;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+    }
+
+    function stripExtension(filename) {
+      const idx = filename.lastIndexOf('.');
+      return idx > 0 ? filename.slice(0, idx) : filename;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c]));
+    }
+
+    function safeRefreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // ITU-T G.711 μ-law & A-law Codecs
+    // =========================================================================
+    const ULAW_BIAS = 0x84;
+    const ULAW_CLIP = 32635;
+    const EXP_LUT = [
+      0,0,1,1,2,2,2,2,3,3,3,3,3,3,3,3,
+      4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
+      5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
+      5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,
+      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
+      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
+      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
+      6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,
+      7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7
+    ];
+
+    function linearToMuLaw(sample16) {
+      let sign = (sample16 >> 8) & 0x80;
+      if (sign !== 0) sample16 = -sample16;
+      if (sample16 > ULAW_CLIP) sample16 = ULAW_CLIP;
+      sample16 = sample16 + ULAW_BIAS;
+      const exponent = EXP_LUT[(sample16 >> 7) & 0xFF];
+      const mantissa = (sample16 >> (exponent + 3)) & 0x0F;
+      return (~(sign | (exponent << 4) | mantissa)) & 0xFF;
+    }
+
+    function muLawToLinear(uVal) {
+      uVal = (~uVal) & 0xFF;
+      const sign = uVal & 0x80;
+      const exponent = (uVal >> 4) & 0x07;
+      const mantissa = uVal & 0x0F;
+      let sample = ((mantissa << 3) + ULAW_BIAS) << exponent;
+      sample -= ULAW_BIAS;
+      return sign !== 0 ? -sample : sample;
+    }
+
+    const ALAW_CLIP = 32635;
+    function linearToALaw(sample16) {
+      let sign = (~sample16 >> 8) & 0x80;
+      if (sign === 0) sample16 = -sample16;
+      if (sample16 > ALAW_CLIP) sample16 = ALAW_CLIP;
+      let companded;
+      if (sample16 >= 256) {
+        const exponent = EXP_LUT[(sample16 >> 8) & 0x7F];
+        const mantissa = (sample16 >> (exponent + 3)) & 0x0F;
+        companded = (exponent << 4) | mantissa;
+      } else {
+        companded = sample16 >> 4;
+      }
+      return (companded ^ (sign ^ 0x55)) & 0xFF;
+    }
+
+    function aLawToLinear(aVal) {
+      aVal ^= 0x55;
+      const sign = aVal & 0x80;
+      const exponent = (aVal & 0x70) >> 4;
+      let data = (aVal & 0x0F) << 4;
+      switch (exponent) {
+        case 0: data += 8; break;
+        case 1: data += 0x108; break;
+        default: data += 0x108; data <<= (exponent - 1); break;
+      }
+      return sign === 0 ? data : -data;
+    }
+
+    // =========================================================================
+    // RIFF WAVE Builders (G.711 μ-law/A-law + PCM Preview)
+    // =========================================================================
+    function writeAscii(view, offset, str) {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    }
+
+    function buildG711Wav(encodedBytes, formatTag, sampleRate) {
+      const numSamples = encodedBytes.length;
+      const padByte = numSamples % 2 === 1 ? 1 : 0;
+      const dataChunkSize = numSamples;
+      // Header: 12 (RIFF) + 26 (fmt with cbSize=0) + 12 (fact) + 8 (data header) = 58 bytes
+      const totalSize = 58 + dataChunkSize + padByte;
+      const buffer = new ArrayBuffer(totalSize);
+      const view = new DataView(buffer);
+
+      // RIFF chunk
+      writeAscii(view, 0, 'RIFF');
+      view.setUint32(4, totalSize - 8, true);
+      writeAscii(view, 8, 'WAVE');
+
+      // fmt chunk (18 bytes payload for non-PCM codecs per RFC/Microsoft WAVE spec)
+      writeAscii(view, 12, 'fmt ');
+      view.setUint32(16, 18, true);           // chunk size = 18
+      view.setUint16(20, formatTag, true);    // 0x0007 = μ-law, 0x0006 = A-law
+      view.setUint16(22, 1, true);            // nChannels = 1 (Mono)
+      view.setUint32(24, sampleRate, true);   // nSamplesPerSec = 8000
+      view.setUint32(28, sampleRate, true);   // nAvgBytesPerSec = 8000 (1 byte/sample)
+      view.setUint16(32, 1, true);            // nBlockAlign = 1
+      view.setUint16(34, 8, true);            // wBitsPerSample = 8
+      view.setUint16(36, 0, true);            // cbSize = 0
+
+      // fact chunk (mandatory for non-PCM WAV formats)
+      writeAscii(view, 38, 'fact');
+      view.setUint32(42, 4, true);            // chunk size = 4
+      view.setUint32(46, numSamples, true);   // dwSampleLength
+
+      // data chunk
+      writeAscii(view, 50, 'data');
+      view.setUint32(54, dataChunkSize, true);
+      const outArr = new Uint8Array(buffer, 58, numSamples);
+      outArr.set(encodedBytes);
+
+      if (padByte === 1) {
+        view.setUint8(58 + numSamples, formatTag === 0x0007 ? 0xFF : 0x55);
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function buildPcm16PreviewWav(int16Samples, sampleRate) {
+      const dataSize = int16Samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      writeAscii(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeAscii(view, 8, 'WAVE');
+      writeAscii(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(view, 36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < int16Samples.length; i++) {
+        view.setInt16(offset, int16Samples[i], true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function inspectWavHeader(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      if (arrayBuffer.byteLength < 44) return null;
+      const riff = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+      const wave = String.fromCharCode(view.getUint8(8), view.getUint8(9), view.getUint8(10), view.getUint8(11));
+      if (riff !== 'RIFF' || wave !== 'WAVE') return null;
+
+      let offset = 12;
+      let fmt = null;
+      let hasFact = false;
+      while (offset + 8 <= arrayBuffer.byteLength) {
+        const id = String.fromCharCode(
+          view.getUint8(offset), view.getUint8(offset + 1),
+          view.getUint8(offset + 2), view.getUint8(offset + 3)
+        );
+        const size = view.getUint32(offset + 4, true);
+        if (id === 'fmt ' && size >= 16) {
+          fmt = {
+            formatTag: view.getUint16(offset + 8, true),
+            channels: view.getUint16(offset + 10, true),
+            sampleRate: view.getUint32(offset + 12, true),
+            byteRate: view.getUint32(offset + 16, true),
+            blockAlign: view.getUint16(offset + 20, true),
+            bitsPerSample: view.getUint16(offset + 22, true)
+          };
+        } else if (id === 'fact') {
+          hasFact = true;
+        }
+        offset += 8 + size + (size % 2);
+      }
+      return fmt ? { ...fmt, hasFact } : null;
+    }
+
+    // =========================================================================
+    // Audio Processing Pipeline (Resample, Filter, Trim, Normalize)
+    // =========================================================================
+    function computePeaks(samples, buckets = 140) {
+      const peaks = new Float32Array(buckets);
+      if (!samples || samples.length === 0) return peaks;
+      const step = Math.max(1, Math.floor(samples.length / buckets));
+      for (let i = 0; i < buckets; i++) {
+        const start = i * step;
+        const end = Math.min(samples.length, start + step);
+        let max = 0;
+        for (let j = start; j < end; j++) {
+          const v = Math.abs(samples[j]);
+          if (v > max) max = v;
+        }
+        peaks[i] = max;
+      }
+      return peaks;
+    }
+
+    function trimSilenceFromSamples(samples, threshold = 0.008) {
+      let start = 0;
+      let end = samples.length - 1;
+      while (start < end && Math.abs(samples[start]) < threshold) start++;
+      while (end > start && Math.abs(samples[end]) < threshold) end--;
+      // Leave tiny 30ms padding so consonants aren't clipped
+      const pad = Math.floor(TARGET_SAMPLE_RATE * 0.03);
+      start = Math.max(0, start - pad);
+      end = Math.min(samples.length - 1, end + pad);
+      if (end - start < TARGET_SAMPLE_RATE * 0.05) return samples;
+      return samples.subarray(start, end + 1);
+    }
+
+    function normalizeSamples(samples, targetPeak = 0.891) { // ~ -1 dB
+      let maxAbs = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const v = Math.abs(samples[i]);
+        if (v > maxAbs) maxAbs = v;
+      }
+      if (maxAbs < 0.0001) return samples;
+      const gain = targetPeak / maxAbs;
+      const out = new Float32Array(samples.length);
+      for (let i = 0; i < samples.length; i++) {
+        out[i] = Math.max(-1, Math.min(1, samples[i] * gain));
+      }
+      return out;
+    }
+
+    async function resampleToMono8k(audioBuffer, useBandpass) {
+      const targetFrames = Math.max(1, Math.ceil(audioBuffer.duration * TARGET_SAMPLE_RATE));
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offline = new OfflineCtx(1, targetFrames, TARGET_SAMPLE_RATE);
+
+      const source = offline.createBufferSource();
+      source.buffer = audioBuffer;
+
+      let node = source;
+      if (useBandpass) {
+        const hp = offline.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 300;
+        hp.Q.value = 0.707;
+
+        const lp = offline.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 3400;
+        lp.Q.value = 0.707;
+
+        node.connect(hp);
+        hp.connect(lp);
+        node = lp;
+      }
+      node.connect(offline.destination);
+      source.start(0);
+
+      const rendered = await offline.startRendering();
+      return new Float32Array(rendered.getChannelData(0));
+    }
+
+    function floatToInt16(samples) {
+      const pcm16 = new Int16Array(samples.length);
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        pcm16[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7FFF);
+      }
+      return pcm16;
+    }
+
+    function encodeMp3Mono8k(pcm16Samples, sampleRate, kbps = 64) {
+      if (!window.lamejs || !window.lamejs.Mp3Encoder) {
+        throw new Error('MP3 encoder library failed to load. Check your internet connection or use G.711 μ-law WAV.');
+      }
+      const encoder = new window.lamejs.Mp3Encoder(1, sampleRate, kbps);
+      const mp3Chunks = [];
+      const blockSize = 1152;
+      for (let i = 0; i < pcm16Samples.length; i += blockSize) {
+        const chunk = pcm16Samples.subarray(i, i + blockSize);
+        const buf = encoder.encodeBuffer(chunk);
+        if (buf.length > 0) mp3Chunks.push(buf);
+      }
+      const end = encoder.flush();
+      if (end.length > 0) mp3Chunks.push(end);
+      return new Blob(mp3Chunks, { type: 'audio/mpeg' });
+    }
+
+    // =========================================================================
+    // Convert Single Queue Item
+    // =========================================================================
+    async function convertItem(item) {
+      item.status = 'converting';
+      item.error = null;
+      renderQueue();
+
+      try {
+        const ctx = getAudioContext();
+        const arrayBuf = await item.file.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+
+        // Capture original metadata & waveform
+        item.originalMeta = {
+          duration: decoded.duration,
+          sampleRate: decoded.sampleRate,
+          channels: decoded.numberOfChannels,
+          size: item.file.size
+        };
+        item.waveformOriginal = computePeaks(decoded.getChannelData(0), 140);
+
+        // Resample to 8 kHz mono (+ optional telephony bandpass)
+        let samples = await resampleToMono8k(decoded, state.settings.bandpass);
+
+        // Optional trim silence
+        if (state.settings.trimSilence) {
+          samples = trimSilenceFromSamples(samples);
+        }
+
+        // Optional peak normalize
+        if (state.settings.normalize) {
+          samples = normalizeSamples(samples, 0.891);
+        }
+
+        const pcm16 = floatToInt16(samples);
+        const durationSec = pcm16.length / TARGET_SAMPLE_RATE;
+
+        // Clean up previous URLs
+        if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+
+        const baseName = stripExtension(item.name);
+        const suffix = state.settings.suffix.trim();
+
+        let outputBlob;
+        let outputExt;
+        let previewBlob;
+        let convertedFloatForWave;
+        let complianceChecks = [];
+        let outputFormatLabel;
+
+        if (state.settings.format === 'ulaw_wav' || state.settings.format === 'alaw_wav') {
+          const isMuLaw = state.settings.format === 'ulaw_wav';
+          const formatTag = isMuLaw ? 0x0007 : 0x0006;
+          const encoded = new Uint8Array(pcm16.length);
+          const decodedPreview = new Int16Array(pcm16.length);
+          convertedFloatForWave = new Float32Array(pcm16.length);
+
+          for (let i = 0; i < pcm16.length; i++) {
+            const b = isMuLaw ? linearToMuLaw(pcm16[i]) : linearToALaw(pcm16[i]);
+            encoded[i] = b;
+            const dec = isMuLaw ? muLawToLinear(b) : aLawToLinear(b);
+            decodedPreview[i] = dec;
+            convertedFloatForWave[i] = dec / 32768;
+          }
+
+          outputBlob = buildG711Wav(encoded, formatTag, TARGET_SAMPLE_RATE);
+          outputExt = '.wav';
+          previewBlob = buildPcm16PreviewWav(decodedPreview, TARGET_SAMPLE_RATE);
+          outputFormatLabel = isMuLaw
+            ? 'WAV · ITU G.711 μ-law · 8 kHz · 8-bit · Mono'
+            : 'WAV · ITU G.711 A-law · 8 kHz · 8-bit · Mono';
+
+          // Verify generated WAV header byte-for-byte
+          const verifyBuf = await outputBlob.arrayBuffer();
+          const hdr = inspectWavHeader(verifyBuf);
+          const wavValid = hdr && hdr.channels === 1 && hdr.sampleRate === 8000 && hdr.bitsPerSample === 8 && hdr.hasFact;
+
+          complianceChecks = [
+            { label: 'Container: WAVE (.wav)', ok: !!hdr },
+            { label: isMuLaw ? 'Codec: ITU G.711 μ-law (0x0007)' : 'Codec: G.711 A-law (0x0006)', ok: hdr && hdr.formatTag === (isMuLaw ? 0x0007 : 0x0006) && isMuLaw, warn: !isMuLaw },
+            { label: 'Sample Rate: 8,000 Hz', ok: hdr && hdr.sampleRate === 8000 },
+            { label: 'Bit Depth: 8-bit Mono', ok: wavValid },
+            { label: 'fact Chunk Included', ok: hdr && hdr.hasFact }
+          ];
+        } else {
+          // MP3 8 kHz Mono 64 kbps
+          outputBlob = encodeMp3Mono8k(pcm16, TARGET_SAMPLE_RATE, 64);
+          outputExt = '.mp3';
+          previewBlob = outputBlob;
+          convertedFloatForWave = samples;
+          outputFormatLabel = 'MP3 · MPEG-1 Layer III · 8 kHz · Mono · 64 kbps';
+
+          complianceChecks = [
+            { label: 'Container: MP3 (.mp3)', ok: false, warn: true },
+            { label: 'Codec: MP3 (not G.711 μ-law)', ok: false, warn: true },
+            { label: 'Sample Rate: 8,000 Hz', ok: true },
+            { label: 'Channels: Mono', ok: true }
+          ];
+        }
+
+        // Whisper prompt duration check
+        if (state.settings.promptType === 'whisper') {
+          if (durationSec > 2.0) {
+            complianceChecks.push({ label: `Whisper Length: ${durationSec.toFixed(2)}s (Five9 warns > 2s)`, ok: false, warn: true });
+          } else if (durationSec > 1.0) {
+            complianceChecks.push({ label: `Whisper Length: ${durationSec.toFixed(2)}s (≤ 1s recommended)`, ok: true, warn: true });
+          } else {
+            complianceChecks.push({ label: `Whisper Length: ${durationSec.toFixed(2)}s (≤ 1s ideal)`, ok: true });
+          }
+        }
+
+        item.outputBlob = outputBlob;
+        item.outputName = `${baseName}${suffix}${outputExt}`;
+        item.outputUrl = URL.createObjectURL(outputBlob);
+        item.previewUrl = URL.createObjectURL(previewBlob);
+        item.waveformConverted = computePeaks(convertedFloatForWave, 140);
+        item.outputMeta = {
+          size: outputBlob.size,
+          duration: durationSec,
+          sampleRate: TARGET_SAMPLE_RATE,
+          channels: 1,
+          label: outputFormatLabel,
+          isFive9Compliant: state.settings.format === 'ulaw_wav'
+        };
+        item.complianceChecks = complianceChecks;
+        item.status = 'ready';
+      } catch (err) {
+        console.error(err);
+        item.status = 'error';
+        item.error = err && err.message ? err.message : 'Unable to decode this audio file.';
+        showToast(`Failed: ${item.name}`, 'error');
+      }
+
+      renderQueue();
+    }
+
+    async function convertAllItems() {
+      if (state.files.length === 0) return;
+      for (const item of state.files) {
+        await convertItem(item);
+      }
+      const readyCount = state.files.filter(f => f.status === 'ready').length;
+      if (readyCount > 0) {
+        showToast(`Converted ${readyCount} file${readyCount > 1 ? 's' : ''}`, 'success');
+      }
+    }
+
+    // =========================================================================
+    // Add Files & Demo Prompt Generator
+    // =========================================================================
+    async function addFiles(fileList) {
+      const incoming = Array.from(fileList || []).filter(f => f && f.size > 0);
+      if (incoming.length === 0) return;
+
+      const added = [];
+      for (const file of incoming) {
+        const item = {
+          id: `f_${nextFileId++}`,
+          file,
+          name: file.name,
+          size: file.size,
+          status: 'pending',
+          error: null,
+          originalUrl: URL.createObjectURL(file),
+          outputUrl: null,
+          previewUrl: null,
+          outputBlob: null,
+          outputName: null,
+          originalMeta: null,
+          outputMeta: null,
+          waveformOriginal: null,
+          waveformConverted: null,
+          complianceChecks: []
+        };
+        state.files.unshift(item);
+        added.push(item);
+      }
+
+      renderQueue();
+      for (const item of added) {
+        await convertItem(item);
+      }
+      if (added.length > 0) {
+        showToast(`Ready: ${added.length} audio file${added.length > 1 ? 's' : ''} converted`, 'success');
+      }
+    }
+
+    function generateDemoPromptFile() {
+      const sr = 44100;
+      const duration = 2.4;
+      const numSamples = Math.floor(sr * duration);
+      const pcm16 = new Int16Array(numSamples);
+
+      // Gentle 4-note IVR chime + simulated warm speech envelope
+      const notes = [
+        { start: 0.05, end: 0.45, freq: 523.25 },
+        { start: 0.45, end: 0.85, freq: 659.25 },
+        { start: 0.85, end: 1.45, freq: 783.99 }
+      ];
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sr;
+        let val = 0;
+        for (const n of notes) {
+          if (t >= n.start && t <= n.end) {
+            const local = (t - n.start) / (n.end - n.start);
+            const env = Math.sin(Math.min(1, local * 8) * Math.PI / 2) * Math.exp(-local * 3.5);
+            val += Math.sin(2 * Math.PI * n.freq * t) * env * 0.42;
+          }
+        }
+        // Soft second voice-band chime
+        if (t > 1.55 && t < 2.25) {
+          const local = (t - 1.55) / 0.7;
+          const env = Math.sin(local * Math.PI);
+          val += (Math.sin(2 * Math.PI * 440 * t) * 0.25 + Math.sin(2 * Math.PI * 880 * t) * 0.12) * env;
+        }
+        pcm16[i] = Math.round(Math.max(-1, Math.min(1, val)) * 32767);
+      }
+
+      const wavBlob = buildPcm16PreviewWav(pcm16, sr);
+      const demoFile = new File([wavBlob], 'five9_greeting_demo.wav', { type: 'audio/wav' });
+      addFiles([demoFile]);
+    }
+
+    // =========================================================================
+    // Waveform Rendering
+    // =========================================================================
+    function drawWaveform(canvas, peaks, color) {
+      if (!canvas || !peaks) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(120, Math.floor(rect.width));
+      const height = Math.max(44, Math.floor(rect.height));
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const mid = height / 2;
+      const barW = width / peaks.length;
+      ctx.fillStyle = color;
+      for (let i = 0; i < peaks.length; i++) {
+        const h = Math.max(2, peaks[i] * (height - 8));
+        const x = i * barW;
+        ctx.fillRect(x + 0.5, mid - h / 2, Math.max(1.2, barW - 1.2), h);
+      }
+    }
+
+    // =========================================================================
+    // Render Queue
+    // =========================================================================
+    function renderQueue() {
+      const container = document.getElementById('queue-container');
+      const empty = document.getElementById('empty-state');
+      const clearBtn = document.getElementById('btn-clear-all');
+      const reconvertBtn = document.getElementById('btn-reconvert-all');
+      const dlAllBtn = document.getElementById('btn-download-all');
+      const readySpan = document.getElementById('ready-count');
+
+      const readyCount = state.files.filter(f => f.status === 'ready').length;
+      readySpan.textContent = String(readyCount);
+
+      clearBtn.classList.toggle('hidden', state.files.length === 0);
+      reconvertBtn.classList.toggle('hidden', state.files.length === 0);
+      dlAllBtn.classList.toggle('hidden', readyCount < 2);
+
+      if (state.files.length === 0) {
+        container.innerHTML = '';
+        container.appendChild(empty);
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      container.innerHTML = state.files.map(item => {
+        if (item.status === 'converting' || item.status === 'pending') {
+          return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 animate-pulse">
+                  <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</p>
+                  <p class="text-xs text-slate-500">Converting to ${state.settings.format === 'mp3_8k' ? 'MP3 8 kHz Mono' : 'G.711 WAV 8 kHz Mono'}...</p>
+                </div>
+              </div>
+              <button type="button" data-action="remove" data-id="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Remove">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        if (item.status === 'error') {
+          return `
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-rose-900 truncate">${escapeHtml(item.name)}</p>
+                  <p class="text-xs text-rose-700">${escapeHtml(item.error)}</p>
+                </div>
+              </div>
+              <button type="button" data-action="remove" data-id="${item.id}" class="p-1.5 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-100 transition-colors" title="Remove">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `;
+        }
+
+        const savingsPct = item.originalMeta && item.originalMeta.size > 0
+          ? Math.round((1 - item.outputMeta.size / item.originalMeta.size) * 100)
+          : 0;
+        const sizeDeltaText = savingsPct >= 0 ? `${savingsPct}% smaller` : `${Math.abs(savingsPct)}% larger`;
+        const badgesHtml = item.complianceChecks.map(c => {
+          if (c.ok && !c.warn) {
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium"><i data-lucide="check" class="w-3 h-3"></i>${escapeHtml(c.label)}</span>`;
+          }
+          if (c.warn) {
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium"><i data-lucide="alert-triangle" class="w-3 h-3"></i>${escapeHtml(c.label)}</span>`;
+          }
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-medium"><i data-lucide="x" class="w-3 h-3"></i>${escapeHtml(c.label)}</span>`;
+        }).join('');
+
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+            <!-- Header row -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate max-w-full">${escapeHtml(item.outputName)}</h3>
+                  ${item.outputMeta.isFive9Compliant
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wide">Five9 Ready</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wide">Review Format</span>`
+                  }
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  Source: <span class="font-medium text-slate-700">${escapeHtml(item.name)}</span>
+                  (${formatBytes(item.originalMeta.size)}, ${item.originalMeta.sampleRate} Hz, ${item.originalMeta.channels}ch)
+                  → Output: <span class="font-semibold text-slate-900">${formatBytes(item.outputMeta.size)}</span>
+                  <span class="text-sky-700 font-medium">(${sizeDeltaText})</span> · ${formatDuration(item.outputMeta.duration)}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-action="download" data-id="${item.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Download
+                </button>
+                <button type="button" data-action="remove" data-id="${item.id}" class="p-2 rounded-xl border border-slate-200 text-slate-400 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors" title="Remove file">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- A/B Comparison & Waveforms -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-slate-700">Original Input</span>
+                  <span class="text-slate-500 font-mono-code">${item.originalMeta.sampleRate} Hz · ${item.originalMeta.channels}ch</span>
+                </div>
+                <canvas class="wave-canvas rounded bg-white border border-slate-100" data-wave-orig="${item.id}"></canvas>
+                <audio controls preload="metadata" src="${item.originalUrl}"></audio>
+              </div>
+              <div class="bg-sky-50/50 border border-sky-200/80 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-sky-900">Converted Preview</span>
+                  <span class="text-sky-700 font-mono-code">${escapeHtml(item.outputMeta.label.split(' · ').slice(1, 3).join(' · '))}</span>
+                </div>
+                <canvas class="wave-canvas rounded bg-white border border-sky-100" data-wave-conv="${item.id}"></canvas>
+                <audio controls preload="metadata" src="${item.previewUrl}"></audio>
+              </div>
+            </div>
+
+            <!-- Compliance Badges -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${badgesHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      safeRefreshIcons();
+
+      // Render waveforms after DOM layout
+      requestAnimationFrame(() => {
+        for (const item of state.files) {
+          if (item.status !== 'ready') continue;
+          const cOrig = container.querySelector(`canvas[data-wave-orig="${item.id}"]`);
+          const cConv = container.querySelector(`canvas[data-wave-conv="${item.id}"]`);
+          if (cOrig) drawWaveform(cOrig, item.waveformOriginal, '#64748b');
+          if (cConv) drawWaveform(cConv, item.waveformConverted, '#0284c7');
+        }
+      });
+    }
+
+    function triggerDownload(item) {
+      if (!item || !item.outputUrl) return;
+      const a = document.createElement('a');
+      a.href = item.outputUrl;
+      a.download = item.outputName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // =========================================================================
+    // Event Wiring
+    // =========================================================================
+    function initEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          state.activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b.getAttribute('data-tab') === target;
+            b.classList.toggle('tab-active', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+          document.getElementById('tab-converter').classList.toggle('hidden', target !== 'converter');
+          document.getElementById('tab-specs').classList.toggle('hidden', target !== 'specs');
+          safeRefreshIcons();
+        });
+      });
+
+      // Dropzone
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          addFiles(e.target.files);
+          fileInput.value = '';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('dropzone-active');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          addFiles(e.dataTransfer.files);
+        }
+      });
+
+      // Demo prompt button
+      document.getElementById('btn-demo-tone').addEventListener('click', generateDemoPromptFile);
+
+      // Output format buttons
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fmt = btn.getAttribute('data-format');
+          state.settings.format = fmt;
+          document.querySelectorAll('.format-btn').forEach(b => {
+            b.classList.toggle('format-card-active', b.getAttribute('data-format') === fmt);
+          });
+          document.getElementById('mp3-warning').classList.toggle('hidden', fmt !== 'mp3_8k');
+
+          const suffixInput = document.getElementById('opt-suffix');
+          if (fmt === 'ulaw_wav' && (suffixInput.value === '_five9_alaw' || suffixInput.value === '_8k_mono')) {
+            suffixInput.value = '_five9_ulaw';
+            state.settings.suffix = '_five9_ulaw';
+          } else if (fmt === 'alaw_wav' && (suffixInput.value === '_five9_ulaw' || suffixInput.value === '_8k_mono')) {
+            suffixInput.value = '_five9_alaw';
+            state.settings.suffix = '_five9_alaw';
+          } else if (fmt === 'mp3_8k' && (suffixInput.value === '_five9_ulaw' || suffixInput.value === '_five9_alaw')) {
+            suffixInput.value = '_8k_mono';
+            state.settings.suffix = '_8k_mono';
+          }
+          safeRefreshIcons();
+        });
+      });
+
+      // Prompt type selector
+      document.querySelectorAll('.prompt-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pt = btn.getAttribute('data-prompt-type');
+          state.settings.promptType = pt;
+          document.querySelectorAll('.prompt-type-btn').forEach(b => {
+            const active = b.getAttribute('data-prompt-type') === pt;
+            b.classList.toggle('tab-active', active);
+            b.classList.toggle('text-slate-600', !active);
+          });
+        });
+      });
+
+      // Checkboxes & suffix
+      document.getElementById('opt-normalize').addEventListener('change', (e) => {
+        state.settings.normalize = e.target.checked;
+      });
+      document.getElementById('opt-bandpass').addEventListener('change', (e) => {
+        state.settings.bandpass = e.target.checked;
+      });
+      document.getElementById('opt-trim').addEventListener('change', (e) => {
+        state.settings.trimSilence = e.target.checked;
+      });
+      document.getElementById('opt-suffix').addEventListener('input', (e) => {
+        state.settings.suffix = e.target.value;
+      });
+
+      // Global queue buttons
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        state.files.forEach(item => {
+          if (item.originalUrl) URL.revokeObjectURL(item.originalUrl);
+          if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        });
+        state.files = [];
+        renderQueue();
+        showToast('Cleared conversion queue', 'info');
+      });
+
+      document.getElementById('btn-reconvert-all').addEventListener('click', convertAllItems);
+
+      document.getElementById('btn-download-all').addEventListener('click', () => {
+        const ready = state.files.filter(f => f.status === 'ready');
+        ready.forEach((item, idx) => {
+          setTimeout(() => triggerDownload(item), idx * 220);
+        });
+        showToast(`Downloading ${ready.length} files...`, 'success');
+      });
+
+      // Queue item delegation
+      document.getElementById('queue-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        const item = state.files.find(f => f.id === id);
+        if (!item) return;
+
+        if (action === 'download') {
+          triggerDownload(item);
+          showToast(`Downloaded ${item.outputName}`, 'success');
+        } else if (action === 'remove') {
+          if (item.originalUrl) URL.revokeObjectURL(item.originalUrl);
+          if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+          state.files = state.files.filter(f => f.id !== id);
+          renderQueue();
+        }
+      });
+
+
+      // Redraw waveforms on window resize
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const container = document.getElementById('queue-container');
+          for (const item of state.files) {
+            if (item.status !== 'ready') continue;
+            const cOrig = container.querySelector(`canvas[data-wave-orig="${item.id}"]`);
+            const cConv = container.querySelector(`canvas[data-wave-conv="${item.id}"]`);
+            if (cOrig) drawWaveform(cOrig, item.waveformOriginal, '#64748b');
+            if (cConv) drawWaveform(cConv, item.waveformConverted, '#0284c7');
+          }
+        }, 120);
+      });
+    }
+
+    initEvents();
+    safeRefreshIcons();
+  </script>
+</body>
+</html>
