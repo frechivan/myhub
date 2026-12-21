@@ -1232,7 +1232,7 @@
         activeSampleAudio = null;
       }
 
-      const vLang = langCode || inferLangFromVoice(voiceName);
+      const vLang = normalizeLanguageCode(langCode, voiceName);
       const defaultSample = /^es/i.test(vLang)
         ? 'Gracias por llamar. Esta es una vista previa de esta voz.'
         : 'Thank you for calling. This is a preview of this Google voice.';
@@ -1396,7 +1396,7 @@
         const rawAuto = idxAutoTrans !== -1 ? (cols[idxAutoTrans] || '').trim().toLowerCase() : 'false';
         const autoTranslate = rawAuto === 'true' || rawAuto === 'yes' || rawAuto === '1';
         const lang = idxLang !== -1 && (cols[idxLang] || '').trim()
-          ? (cols[idxLang] || '').trim()
+          ? normalizeLanguageCode(cols[idxLang], voiceName)
           : inferLangFromVoice(voiceName);
         const rawName = idxFile !== -1 && (cols[idxFile] || '').trim()
           ? (cols[idxFile] || '').trim()
@@ -1437,13 +1437,48 @@
       state.tts.rows = newRows;
       renderPromptRows();
       showToast(`Loaded ${newRows.length} prompt${newRows.length > 1 ? 's' : ''} from ${sourceName}`, 'success');
+      autoTranslateLoadedRows();
+    }
+
+    async function autoTranslateLoadedRows() {
+      const proxyBase = normalizeProxyBase(state.tts.proxyUrl);
+      if (!proxyBase) return;
+      const toTranslate = state.tts.rows.filter(r => r.autoTranslate && !r.translatedText);
+      if (toTranslate.length === 0) return;
+
+      let ok = 0;
+      let firstErr = null;
+      for (const row of toTranslate) {
+        const targetLang = normalizeLanguageCode(row.lang, row.voiceName);
+        const targetPrefix = targetLang.slice(0, 2).toLowerCase();
+        try {
+          row.translatedText = await maybeTranslateGoogle(row.text, targetLang, proxyBase);
+          row.translatedLang = targetPrefix;
+          ok++;
+          renderPromptRows();
+        } catch (err) {
+          if (!firstErr) firstErr = err;
+          break;
+        }
+      }
+      if (ok > 0) {
+        showToast(`Auto-translated ${ok} prompt${ok > 1 ? 's' : ''}`, 'success');
+      } else if (firstErr) {
+        showToast(`Auto-translate skipped: ${firstErr.message}`, 'warning');
+      }
     }
 
     function inferLangFromVoice(voiceName) {
-      const m = String(voiceName || '').match(/^([a-z]{2}-[A-Z]{2})/);
-      if (m) return m[1];
+      const m = String(voiceName || '').match(/^([a-z]{2})-([a-z]{2})/i);
+      if (m) return `${m[1].toLowerCase()}-${m[2].toUpperCase()}`;
       if (/^es/i.test(voiceName)) return 'es-US';
       return 'en-US';
+    }
+
+    function normalizeLanguageCode(rawLang, voiceName) {
+      const m = String(rawLang || '').trim().match(/([a-z]{2})-([a-z]{2})/i);
+      if (m) return `${m[1].toLowerCase()}-${m[2].toUpperCase()}`;
+      return inferLangFromVoice(voiceName);
     }
 
     function findClosestGoogleVoice(requestedVoice, langCode) {
@@ -1575,7 +1610,7 @@
       renderPromptRows();
 
       try {
-        const targetLang = row.lang || inferLangFromVoice(row.voiceName);
+        const targetLang = normalizeLanguageCode(row.lang, row.voiceName);
         const targetPrefix = targetLang.slice(0, 2).toLowerCase();
         let finalText = row.text;
         if (row.autoTranslate) {
@@ -1590,7 +1625,7 @@
 
         const ttsUrl = `${proxyBase}/synthesize`;
         const requestedVoice = row.voiceName;
-        const requestedLang = row.lang || inferLangFromVoice(requestedVoice);
+        const requestedLang = normalizeLanguageCode(row.lang, requestedVoice);
         row.fallbackDisclaimer = null;
         row.usedVoice = requestedVoice;
 
@@ -2024,7 +2059,14 @@ holiday_es_closed,"Our office is currently closed for the holiday. Please leave 
           previewGoogleVoiceSample(row.voiceName, row.lang, row.text, row);
         } else if (action === 'toggle-translate') {
           row.autoTranslate = !row.autoTranslate;
-          renderPromptRows();
+          if (!row.autoTranslate) {
+            row.translatedText = null;
+            row.translatedLang = null;
+            renderPromptRows();
+          } else {
+            renderPromptRows();
+            autoTranslateLoadedRows();
+          }
         } else if (action === 'generate') {
           try {
             await generateRowGoogleCloud(row);
