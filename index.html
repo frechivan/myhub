@@ -110,7 +110,7 @@
 
       <!-- Drop Zone -->
       <div id="dropzone" class="relative bg-white border-2 border-dashed border-slate-300 hover:border-sky-400 rounded-2xl p-7 sm:p-10 text-center transition-all cursor-pointer group">
-        <input id="file-input" type="file" multiple accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.webm,.wma,.aiff" class="sr-only" />
+        <input id="file-input" type="file" multiple accept="audio/*,video/mp4,video/quicktime,video/webm,.wav,.mp3,.mp4,.m4a,.mov,.ogg,.flac,.aac,.webm,.wma,.aiff" class="sr-only" />
         <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform border border-sky-100">
           <i data-lucide="upload-cloud" class="w-6 h-6"></i>
         </div>
@@ -118,7 +118,7 @@
           Drop audio files here, or <span class="text-sky-600 underline underline-offset-2">browse your computer</span>
         </p>
         <p class="text-xs text-slate-500 mt-1.5">
-          Supports WAV, MP3, M4A, OGG, FLAC, AAC, WebM, AIFF · Batch upload multiple files · Instant local conversion
+          Supports WAV, MP3, MP4 (extracts audio), M4A, MOV, OGG, FLAC, AAC, WebM, AIFF · Batch upload · Instant local conversion
         </p>
       </div>
 
@@ -842,7 +842,13 @@
       } catch (err) {
         console.error(err);
         item.status = 'error';
-        item.error = err && err.message ? err.message : 'Unable to decode this audio file.';
+        const lowerName = item.name.toLowerCase();
+        const isVideo = /\.(mp4|mov|mkv|avi|webm)$/.test(lowerName);
+        if (isVideo && (!err || err.name === 'EncodingError' || /decode/i.test(err.message || ''))) {
+          item.error = 'Could not decode audio from this video file. Ensure it has a standard AAC/MP3 audio track (not AC-3/DTS or silent).';
+        } else {
+          item.error = err && err.message ? err.message : 'Unable to decode this audio file.';
+        }
         showToast(`Failed: ${item.name}`, 'error');
       }
 
