@@ -1221,7 +1221,7 @@
     const voiceSampleCache = new Map();
     let activeSampleAudio = null;
 
-    async function previewGoogleVoiceSample(voiceName, langCode, customText) {
+    async function previewGoogleVoiceSample(voiceName, langCode, customText, rowObj = null) {
       const proxyBase = normalizeProxyBase(state.tts.proxyUrl);
       if (!proxyBase) {
         showToast('Enter your Backend Proxy URL first to play voice previews.', 'warning');
@@ -1236,10 +1236,22 @@
       const defaultSample = /^es/i.test(vLang)
         ? 'Gracias por llamar. Esta es una vista previa de esta voz.'
         : 'Thank you for calling. This is a preview of this Google voice.';
-      const text = customText ? String(customText).trim().slice(0, 90) : defaultSample;
-      const cacheKey = `${voiceName}|${vLang}|${text}`;
-
+      let text = customText ? String(customText).trim().slice(0, 120) : defaultSample;
       try {
+        if (rowObj && rowObj.autoTranslate) {
+          const targetPrefix = vLang.slice(0, 2).toLowerCase();
+          if (rowObj.translatedLang === targetPrefix && rowObj.translatedText) {
+            text = rowObj.translatedText.slice(0, 120);
+          } else {
+            showToast(`Translating preview to ${vLang}...`, 'info');
+            const translatedFull = await maybeTranslateGoogle(rowObj.text, vLang, proxyBase);
+            rowObj.translatedText = translatedFull;
+            rowObj.translatedLang = targetPrefix;
+            text = translatedFull.slice(0, 120);
+            renderPromptRows();
+          }
+        }
+        const cacheKey = `${voiceName}|${vLang}|${text}`;
         let audioUrl = voiceSampleCache.get(cacheKey);
         if (!audioUrl) {
           showToast(`Loading preview for ${voiceName}...`, 'info');
@@ -1405,7 +1417,9 @@
           outputName: null,
           duration: null,
           usedVoice: null,
-          fallbackDisclaimer: null
+          fallbackDisclaimer: null,
+          translatedText: null,
+          translatedLang: null
         });
       }
 
@@ -1528,6 +1542,12 @@
       return bytes;
     }
 
+    function decodeHtmlEntities(str) {
+      const el = document.createElement('textarea');
+      el.innerHTML = String(str || '');
+      return el.value;
+    }
+
     async function maybeTranslateGoogle(text, targetLang, proxyBase) {
       const target = String(targetLang || 'es').slice(0, 2).toLowerCase();
       const res = await fetch(`${proxyBase}/translate`, {
@@ -1537,10 +1557,11 @@
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `Translation failed (HTTP ${res.status})`);
+        throw new Error(errData?.error?.message || `Translation failed (HTTP ${res.status}). Make sure Cloud Translation API is enabled in Google Cloud.`);
       }
       const data = await res.json();
-      return data?.data?.translations?.[0]?.translatedText || text;
+      const translated = data?.data?.translations?.[0]?.translatedText;
+      return translated ? decodeHtmlEntities(translated) : text;
     }
 
     async function generateRowGoogleCloud(row) {
@@ -1554,13 +1575,16 @@
       renderPromptRows();
 
       try {
+        const targetLang = row.lang || inferLangFromVoice(row.voiceName);
+        const targetPrefix = targetLang.slice(0, 2).toLowerCase();
         let finalText = row.text;
-        if (row.autoTranslate && /^es/i.test(row.lang)) {
-          try {
-            finalText = await maybeTranslateGoogle(row.text, row.lang, proxyBase);
-            row.text = finalText;
-          } catch (transErr) {
-            showToast(`Translate skipped for ${row.filename}: ${transErr.message}`, 'warning');
+        if (row.autoTranslate) {
+          if (row.translatedLang === targetPrefix && row.translatedText) {
+            finalText = row.translatedText;
+          } else {
+            finalText = await maybeTranslateGoogle(row.text, targetLang, proxyBase);
+            row.translatedText = finalText;
+            row.translatedLang = targetPrefix;
           }
         }
 
@@ -1705,6 +1729,7 @@
             </div>
 
             <textarea data-pfield="text" data-pid="${row.id}" rows="2" class="w-full text-xs sm:text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500/40 resize-y">${escapeHtml(row.text)}</textarea>
+            ${row.autoTranslate && row.translatedText ? `<div class="rounded-xl bg-indigo-50/80 border border-indigo-200 px-3 py-2 text-xs text-indigo-950"><span class="font-semibold text-indigo-700">Translated (${escapeHtml(row.translatedLang || row.lang)}):</span> ${escapeHtml(row.translatedText)}</div>` : ''}
 
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
               <div class="flex flex-wrap items-center gap-2">
@@ -1940,7 +1965,13 @@ holiday_es_closed,"Our office is currently closed for the holiday. Please leave 
         const field = el.getAttribute('data-pfield');
         if (!pid || !field || el.tagName === 'SELECT') return;
         const row = state.tts.rows.find(r => r.id === pid);
-        if (row) row[field] = el.value;
+        if (row) {
+          row[field] = el.value;
+          if (field === 'text' || field === 'lang') {
+            row.translatedText = null;
+            row.translatedLang = null;
+          }
+        }
       });
       rowsContainer.addEventListener('change', (e) => {
         const el = e.target;
@@ -1990,7 +2021,7 @@ holiday_es_closed,"Our office is currently closed for the holiday. Please leave 
         if (!row) return;
 
         if (action === 'preview-voice') {
-          previewGoogleVoiceSample(row.voiceName, row.lang, row.text);
+          previewGoogleVoiceSample(row.voiceName, row.lang, row.text, row);
         } else if (action === 'toggle-translate') {
           row.autoTranslate = !row.autoTranslate;
           renderPromptRows();
